@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinema World - Global Cinema Management & E-Commerce Platform</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #d4af37;
+            --accent-light: #f4d03f;
+            --danger: #ff6b6b;
+            --success: #51cf66;
+            --warning: #ffa500;
+            --text: #ecf0f1;
+            --text-dim: #bdc3c7;
+            --border: #2a2a4e;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .cinema-world-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(15, 15, 30, 0.95) 0%, rgba(26, 26, 46, 0.95) 50%, rgba(22, 33, 62, 0.95) 100%);
+            min-height: 100vh;
+        }
+
+        /* Header with Shopping Cart */
+        .cinema-header {
+            padding: 20px 30px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8) 0%, rgba(212, 175, 55, 0.1) 100%);
+            border-bottom: 2px solid var(--border);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cinema-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(20px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cinema-title {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        .cinema-subtitle {
+            font-size: 12px;
+            color: var(--text-dim);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .header-actions {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .cart-button {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            padding: 0 30px;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-tab:hover {
+            color: var(--accent);
+        }
+
+        .nav-tab.active {
+            color: var(--accent);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent) 0%, transparent 100%);
+        }
+
+        /* Search Section */
+        .search-section {
+            padding: 30px;
+            background: var(--glass);
+            border-radius: 12px;
+            margin: 30px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input, .search-select {
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus, .search-select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .btn-search {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Cinema Cards Grid */
+        .cinema-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .cinema-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .cinema-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .cinema-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+        }
+
+        .cinema-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cinema-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.3;
+            flex: 1;
+        }
+
+        .rating-badge {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .cinema-location {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cinema-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .meta-item {
+            background: rgba(212, 175, 55, 0.1);
+            padding: 8px 10px;
+            border-radius: 6px;
+            border-left: 2px solid var(--accent);
+            color: var(--text-dim);
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 2px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .feature-badge {
+            display: inline-block;
+            background: rgba(81, 207, 102, 0.15);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            border: 1px solid var(--success);
+        }
+
+        .accessibility-section {
+            background: rgba(255, 193, 7, 0.08);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--accent-light);
+        }
+
+        .accessibility-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .accessibility-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .accessibility-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-dim);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 3px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-action:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-book {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border: none;
+        }
+
+        .btn-book:hover {
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+            color: #000;
+        }
+
+        /* Product Grid - Shopping Store */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(81, 207, 102, 0.1) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(212, 175, 55, 0.05);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-card:hover .product-image::after {
+            opacity: 1;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .product-category {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .product-description {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .product-rating {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-add-cart {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-favorite {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+        }
+
+        .btn-favorite:hover {
+            background: rgba(255, 100, 100, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Shopping Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-left: 1px solid var(--border);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .btn-close-cart {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .btn-close-cart:hover {
+            color: var(--accent);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .cart-item-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .cart-item-price {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .qty-btn {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .qty-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .qty-display {
+            color: var(--text);
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .btn-remove {
+            background: rgba(255, 100, 100, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove:hover {
+            background: rgba(255, 100, 100, 0.3);
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-dim);
+        }
+
+        .cart-summary {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .summary-total {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-continue-shopping {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        .btn-continue-shopping:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Booking Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .btn-close:hover {
+            color: var(--accent);
+        }
+
+        .booking-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .movie-selector, .date-selector, .time-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: capitalize;
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .seat {
+            width: 100%;
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .seat:hover:not(.occupied):not(.selected) {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--accent);
+        }
+
+        .seat.selected {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .seat.occupied {
+            background: rgba(255, 100, 100, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+            cursor: not-allowed;
+        }
+
+        .pricing-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .pricing-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 6px;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .cart-sidebar {
+                width: 350px;
+                transform: translateX(350px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cinema-grid, .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cinema-title {
+                font-size: 24px;
+            }
+
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                gap: 10px;
+            }
+
+            .nav-tab {
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+
+            .cart-sidebar {
+                width: 100%;
+                transform: translateX(100%);
+            }
+
+            .cinema-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mock Cinema Data
+        const cinemaDatabase = [
+            {
+                id: 1,
+                name: "IMAX Empire",
+                country: "India",
+                city: "Mumbai",
+                screens: 12,
+                capacity: 3500,
+                rating: 4.8,
+                features: ["IMAX", "4DX", "Dolby Atmos", "Premium Recliners"],
+                accessibility: ["Wheelchair Access", "Braille Signage", "Hearing Loop", "Accessible Restrooms"],
+                showsPerDay: 24,
+            },
+            {
+                id: 2,
+                name: "Cineplex Global",
+                country: "USA",
+                city: "New York",
+                screens: 25,
+                capacity: 6200,
+                rating: 4.6,
+                features: ["IMAX", "Dolby Cinema", "3D", "Recliners", "Full Bar"],
+                accessibility: ["Wheelchair Access", "Captions", "Audio Description", "Reserved Seating"],
+                showsPerDay: 48,
+            },
+            {
+                id: 3,
+                name: "Lumière Cinema",
+                country: "France",
+                city: "Paris",
+                screens: 18,
+                capacity: 3800,
+                rating: 4.7,
+                features: ["Dolby Atmos", "4K Projection", "Luxury Seats", "Wine Service"],
+                accessibility: ["Wheelchair Access", "Audio Guide", "Sensory Friendly Rooms"],
+                showsPerDay: 32,
+            },
+            {
+                id: 4,
+                name: "Dragon's Gate Cinema",
+                country: "China",
+                city: "Shanghai",
+                screens: 20,
+                capacity: 5000,
+                rating: 4.9,
+                features: ["IMAX", "4DX", "Dolby Atmos", "VIP Lounges"],
+                accessibility: ["Wheelchair Access", "Chinese/English Captions", "Companion Seating"],
+                showsPerDay: 40,
+            },
+            {
+                id: 5,
+                name: "Kinema Tokyo",
+                country: "Japan",
+                city: "Tokyo",
+                screens: 16,
+                capacity: 2800,
+                rating: 4.8,
+                features: ["4K Projection", "Dolby Atmos", "Premium Seating", "Game Areas"],
+                accessibility: ["Wheelchair Access", "Japanese Captions", "Quiet Rooms"],
+                showsPerDay: 28,
+            },
+            {
+                id: 6,
+                name: "Silver Screen Dubai",
+                country: "UAE",
+                city: "Dubai",
+                screens: 22,
+                capacity: 5500,
+                rating: 4.7,
+                features: ["Dolby Cinema", "IMAX", "Recliner Seats", "VIP Lounge"],
+                accessibility: ["Wheelchair Access", "Arabic/English Captions", "Prayer Rooms"],
+                showsPerDay: 36,
+            },
+            {
+                id: 7,
+                name: "Oscars Metroplex",
+                country: "Brazil",
+                city: "São Paulo",
+                screens: 14,
+                capacity: 3200,
+                rating: 4.5,
+                features: ["Dolby Atmos", "3D", "Recliner Seats", "Food Court"],
+                accessibility: ["Wheelchair Access", "Portuguese Captions", "Companion Space"],
+                showsPerDay: 26,
+            },
+            {
+                id: 8,
+                name: "Cinéma Galaxy",
+                country: "Canada",
+                city: "Toronto",
+                screens: 19,
+                capacity: 4100,
+                rating: 4.6,
+                features: ["IMAX", "Dolby Cinema", "Premium Seats", "Full Service"],
+                accessibility: ["Wheelchair Access", "English/French Captions", "Sensory Friendly Hours"],
+                showsPerDay: 34,
+            }
+        ];
+
+        // Mock Product Data
+        const products = [
+            { id: 1, name: "Premium Popcorn XL", category: "Snacks", price: 8.99, emoji: "🍿", rating: "4.9", discount: 15 },
+            { id: 2, name: "Coca-Cola Large", category: "Beverages", price: 4.99, emoji: "🥤", rating: "4.8", discount: 0 },
+            { id: 3, name: "Hot Dog Combo", category: "Food", price: 12.99, emoji: "🌭", rating: "4.7", discount: 0 },
+            { id: 4, name: "Nacho Cheese Bowl", category: "Snacks", price: 7.99, emoji: "🧀", rating: "4.6", discount: 20 },
+            { id: 5, name: "Candy Mix Pack", category: "Snacks", price: 9.99, emoji: "🍬", rating: "4.9", discount: 10 },
+            { id: 6, name: "Ice Cream Bucket", category: "Desserts", price: 6.99, emoji: "🍦", rating: "4.8", discount: 0 },
+            { id: 7, name: "Fresh Lemonade", category: "Beverages", price: 5.99, emoji: "🍋", rating: "4.7", discount: 15 },
+            { id: 8, name: "Gourmet Pizza Slice", category: "Food", price: 10.99, emoji: "🍕", rating: "4.9", discount: 0 },
+            { id: 9, name: "Salted Almonds", category: "Snacks", price: 8.99, emoji: "🥜", rating: "4.8", discount: 25 },
+            { id: 10, name: "Mineral Water Bottle", category: "Beverages", price: 3.99, emoji: "💧", rating: "5.0", discount: 0 },
+            { id: 11, name: "Buttered Popcorn", category: "Snacks", price: 6.99, emoji: "🍿", rating: "4.8", discount: 10 },
+            { id: 12, name: "Chocolate Bar Deluxe", category: "Snacks", price: 4.99, emoji: "🍫", rating: "4.9", discount: 30 },
+        ];
+
+        // Mock Movies Data
+        const movies = [
+            { id: 1, title: "The Cosmic Adventure", rating: "PG-13", duration: "148min" },
+            { id: 2, title: "Love in Paris", rating: "PG", duration: "124min" },
+            { id: 3, title: "Action Heroes", rating: "R", duration: "156min" },
+            { id: 4, title: "Mystery Island", rating: "PG-13", duration: "132min" },
+        ];
+
+        function CinemaWorld() {
+            const [activeTab, setActiveTab] = useState('discover');
+            const [selectedCinema, setSelectedCinema] = useState(null);
+            const [filteredCinemas, setFilteredCinemas] = useState(cinemaDatabase);
+            const [cart, setCart] = useState([]);
+            const [cartOpen, setCartOpen] = useState(false);
+            const [bookingModal, setBookingModal] = useState(null);
+            const [booking, setBooking] = useState({
+                movie: null,
+                date: null,
+                time: null,
+                seats: [],
+            });
+
+            const handleAddToCart = (product) => {
+                const existing = cart.find(item => item.id === product.id);
+                if (existing) {
+                    setCart(cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+                } else {
+                    setCart([...cart, { ...product, quantity: 1 }]);
+                }
+            };
+
+            const handleRemoveFromCart = (productId) => {
+                setCart(cart.filter(item => item.id !== productId));
+            };
+
+            const handleUpdateQuantity = (productId, quantity) => {
+                if (quantity <= 0) {
+                    handleRemoveFromCart(productId);
+                } else {
+                    setCart(cart.map(item => item.id === productId ? { ...item, quantity } : item));
+                }
+            };
+
+            const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            const handleSearch = () => {
+                setFilteredCinemas(cinemaDatabase);
+            };
+
+            const handleSeatSelection = (seatId) => {
+                if (booking.seats.includes(seatId)) {
+                    setBooking({ ...booking, seats: booking.seats.filter(s => s !== seatId) });
+                } else {
+                    setBooking({ ...booking, seats: [...booking.seats, seatId] });
+                }
+            };
+
+            return (
+                <div className="cinema-world-container">
+                    {/* Header */}
+                    <header className="cinema-header">
+                        <div className="header-content">
+                            <h1 className="cinema-title">🎬 CINEMA WORLD</h1>
+                            <p className="cinema-subtitle">CINEMAS + BOOKING + SHOPPING</p>
+                        </div>
+                        <div className="header-actions">
+                            <button className="cart-button" onClick={() => setCartOpen(!cartOpen)}>
+                                <i className="fas fa-shopping-cart"></i>
+                                Shop
+                                {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+                            </button>
+                        </div>
+                    </header>
+
+                    {/* Navigation */}
+                    <div style={{ padding: '0 30px' }}>
+                        <div className="nav-tabs">
+                            <button className={`nav-tab ${activeTab === 'discover' ? 'active' : ''}`} onClick={() => setActiveTab('discover')}>
+                                <i className="fas fa-compass"></i> Cinemas
+                            </button>
+                            <button className={`nav-tab ${activeTab === 'shop' ? 'active' : ''}`} onClick={() => setActiveTab('shop')}>
+                                <i className="fas fa-shopping-bag"></i> Shop
+                            </button>
+                            <button className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>
+                                <i className="fas fa-chart-line"></i> Analytics
+                            </button>
+                            <button className={`nav-tab ${activeTab === 'accessibility' ? 'active' : ''}`} onClick={() => setActiveTab('accessibility')}>
+                                <i className="fas fa-universal-access"></i> Access
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Discover Tab */}
+                    {activeTab === 'discover' && (
+                        <>
+                            <div className="search-section">
+                                <h3 style={{ marginBottom: '20px', color: 'var(--accent)', fontSize: '18px', fontWeight: '700' }}>
+                                    <i className="fas fa-filter"></i> Find Cinemas
+                                </h3>
+                                <div className="search-grid">
+                                    <input type="text" className="search-input" placeholder="Search by country..." />
+                                    <select className="search-select">
+                                        <option>All Ratings</option>
+                                        <option>★ 4.5+</option>
+                                        <option>★ 4.8+</option>
+                                    </select>
+                                    <button className="btn-search" onClick={handleSearch}>
+                                        <i className="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="cinema-grid">
+                                {filteredCinemas.map((cinema) => (
+                                    <div key={cinema.id} className="cinema-card">
+                                        <div className="card-header">
+                                            <h3 className="cinema-name">{cinema.name}</h3>
+                                            <div className="rating-badge">
+                                                <i className="fas fa-star" style={{ marginRight: '4px' }}></i>
+                                                {cinema.rating}
+                                            </div>
+                                        </div>
+                                        <div className="cinema-location">
+                                            <i className="fas fa-map-marker-alt"></i>
+                                            {cinema.city}, {cinema.country}
+                                        </div>
+                                        <div className="cinema-meta">
+                                            <div className="meta-item">
+                                                <div className="meta-label">Screens</div>
+                                                <div className="meta-value">{cinema.screens}</div>
+                                            </div>
+                                            <div className="meta-item">
+                                                <div className="meta-label">Capacity</div>
+                                                <div className="meta-value">{cinema.capacity.toLocaleString()}</div>
+                                            </div>
+                                            <div className="meta-item">
+                                                <div className="meta-label">Shows/Day</div>
+                                                <div className="meta-value">{cinema.showsPerDay}</div>
+                                            </div>
+                                            <div className="meta-item">
+                                                <div className="meta-label">Est. Revenue</div>
+                                                <div className="meta-value">${(cinema.capacity * 12 / 100).toFixed(0)}K</div>
+                                            </div>
+                                        </div>
+                                        <div style={{ marginBottom: '15px' }}>
+                                            {cinema.features.map((feature, idx) => (
+                                                <span key={idx} className="feature-badge">
+                                                    <i className="fas fa-check-circle"></i> {feature}
+                                                </span>
+                                            ))}
+                                        </div>
+                                        <div className="accessibility-section">
+                                            <div className="accessibility-title">Accessibility</div>
+                                            <div className="accessibility-items">
+                                                {cinema.accessibility.slice(0, 2).map((item, idx) => (
+                                                    <div key={idx} className="accessibility-item">
+                                                        <i className="fas fa-check"></i> {item}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="card-actions">
+                                            <button className="btn-action" onClick={() => setSelectedCinema(cinema)}>
+                                                Info
+                                            </button>
+                                            <button className="btn-action btn-book" onClick={() => setBookingModal(cinema)}>
+                                                <i className="fas fa-ticket-alt"></i> Book
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+
+                    {/* Shop Tab */}
+                    {activeTab === 'shop' && (
+                        <>
+                            <div className="search-section">
+                                <h3 style={{ marginBottom: '20px', color: 'var(--accent)', fontSize: '18px', fontWeight: '700' }}>
+                                    <i className="fas fa-shopping-bag"></i> Browse Products
+                                </h3>
+                                <div className="search-grid">
+                                    <input type="text" className="search-input" placeholder="Search products..." />
+                                    <select className="search-select">
+                                        <option>All Categories</option>
+                                        <option>Snacks</option>
+                                        <option>Beverages</option>
+                                        <option>Food</option>
+                                        <option>Desserts</option>
+                                    </select>
+                                    <button className="btn-search">
+                                        <i className="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="product-grid">
+                                {products.map((product) => (
+                                    <div key={product.id} className="product-card">
+                                        <div className="product-image">
+                                            {product.emoji}
+                                            {product.discount > 0 && (
+                                                <div className="product-badge">-{product.discount}%</div>
+                                            )}
+                                        </div>
+                                        <div className="product-info">
+                                            <div className="product-category">{product.category}</div>
+                                            <h4 className="product-name">{product.name}</h4>
+                                            <p className="product-description">Premium quality, fresh daily</p>
+                                            <div className="product-rating">
+                                                <i className="fas fa-star" style={{ color: 'var(--accent)' }}></i> {product.rating}
+                                            </div>
+                                            <div className="product-price">
+                                                ${(product.price * (1 - product.discount / 100)).toFixed(2)}
+                                                {product.discount > 0 && (
+                                                    <span style={{ fontSize: '12px', color: 'var(--text-dim)', textDecoration: 'line-through', marginLeft: '8px' }}>
+                                                        ${product.price.toFixed(2)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="product-actions">
+                                                <button className="btn-add-cart" onClick={() => handleAddToCart(product)}>
+                                                    <i className="fas fa-cart-plus"></i> Add
+                                                </button>
+                                                <button className="btn-favorite">
+                                                    <i className="fas fa-heart"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+
+                    {/* Dashboard Tab */}
+                    {activeTab === 'dashboard' && (
+                        <div className="dashboard-grid">
+                            <div className="stat-card">
+                                <i className="fas fa-globe" style={{ fontSize: '32px', color: 'var(--accent)' }}></i>
+                                <div className="stat-number">8</div>
+                                <div className="stat-label">Global Cinemas</div>
+                            </div>
+                            <div className="stat-card">
+                                <i className="fas fa-chair" style={{ fontSize: '32px', color: 'var(--accent)' }}></i>
+                                <div className="stat-number">133</div>
+                                <div className="stat-label">Total Screens</div>
+                            </div>
+                            <div className="stat-card">
+                                <i className="fas fa-shopping-bag" style={{ fontSize: '32px', color: 'var(--accent)' }}></i>
+                                <div className="stat-number">12</div>
+                                <div className="stat-label">Products</div>
+                            </div>
+                            <div className="stat-card">
+                                <i className="fas fa-dollar-sign" style={{ fontSize: '32px', color: 'var(--accent)' }}></i>
+                                <div className="stat-number">${cartTotal.toFixed(2)}</div>
+                                <div className="stat-label">Cart Total</div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Accessibility Tab */}
+                    {activeTab === 'accessibility' && (
+                        <div style={{ padding: '30px' }}>
+                            <h3 style={{ marginBottom: '25px', fontSize: '22px', fontWeight: '800', color: 'var(--accent)' }}>
+                                <i className="fas fa-universal-access"></i> Accessibility Features
+                            </h3>
+                            <div className="cinema-grid">
+                                {cinemaDatabase.map((cinema) => (
+                                    <div key={cinema.id} className="cinema-card">
+                                        <h4 className="cinema-name">{cinema.name}</h4>
+                                        <div className="accessibility-section" style={{ margin: '15px 0 0 0', background: 'rgba(81, 207, 102, 0.1)', borderLeftColor: 'var(--success)' }}>
+                                            <div className="accessibility-title" style={{ color: 'var(--success)' }}>
+                                                Services Available
+                                            </div>
+                                            <div className="accessibility-items">
+                                                {cinema.accessibility.map((item, idx) => (
+                                                    <div key={idx} className="accessibility-item" style={{ width: '100%', marginBottom: '6px' }}>
+                                                        <i className="fas fa-check" style={{ color: 'var(--success)' }}></i>
+                                                        <strong style={{ marginLeft: '8px' }}>{item}</strong>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Booking Modal */}
+                    {bookingModal && (
+                        <div className="modal-overlay" onClick={() => setBookingModal(null)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <div className="modal-header">
+                                    Book Tickets at {bookingModal.name}
+                                    <button className="btn-close" onClick={() => setBookingModal(null)}>&times;</button>
+                                </div>
+
+                                <div className="booking-section">
+                                    <div className="section-title">Select Movie</div>
+                                    <div className="movie-selector">
+                                        {movies.map(movie => (
+                                            <button
+                                                key={movie.id}
+                                                className={`option-btn ${booking.movie?.id === movie.id ? 'selected' : ''}`}
+                                                onClick={() => setBooking({ ...booking, movie })}
+                                            >
+                                                {movie.title}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="booking-section">
+                                    <div className="section-title">Select Date</div>
+                                    <div className="date-selector">
+                                        {['Today', 'Tomorrow', '+2 Days', '+3 Days'].map((date, idx) => (
+                                            <button
+                                                key={idx}
+                                                className={`option-btn ${booking.date === date ? 'selected' : ''}`}
+                                                onClick={() => setBooking({ ...booking, date })}
+                                            >
+                                                {date}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="booking-section">
+                                    <div className="section-title">Select Time</div>
+                                    <div className="time-selector">
+                                        {['10:00 AM', '1:30 PM', '5:00 PM', '8:30 PM'].map((time, idx) => (
+                                            <button
+                                                key={idx}
+                                                className={`option-btn ${booking.time === time ? 'selected' : ''}`}
+                                                onClick={() => setBooking({ ...booking, time })}
+                                            >
+                                                {time}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="booking-section">
+                                    <div className="section-title">Select Seats</div>
+                                    <div className="seat-grid">
+                                        {[...Array(40)].map((_, idx) => {
+                                            const seatId = `${String.fromCharCode(65 + Math.floor(idx / 8))}${(idx % 8) + 1}`;
+                                            const isOccupied = Math.random() > 0.7;
+                                            const isSelected = booking.seats.includes(seatId);
+                                            return (
+                                                <button
+                                                    key={idx}
+                                                    className={`seat ${isOccupied ? 'occupied' : ''} ${isSelected ? 'selected' : ''}`}
+                                                    onClick={() => !isOccupied && handleSeatSelection(seatId)}
+                                                    disabled={isOccupied}
+                                                >
+                                                    {seatId}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="booking-section">
+                                    <div className="section-title">Price Details</div>
+                                    <div className="pricing-table">
+                                        <div className="pricing-row">
+                                            <span>Ticket Price (per seat)</span>
+                                            <span>$12.00</span>
+                                        </div>
+                                        <div className="pricing-row">
+                                            <span>Selected Seats</span>
+                                            <span>{booking.seats.length}</span>
+                                        </div>
+                                        <div className="pricing-row">
+                                            <span>Convenience Fee</span>
+                                            <span>$2.00</span>
+                                        </div>
+                                        <div className="pricing-total">
+                                            <span>Total Amount</span>
+                                            <span>${(booking.seats.length * 12 + 2).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">Full Name</label>
+                                    <input type="text" className="form-input" placeholder="Your full name" />
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">Email Address</label>
+                                    <input type="email" className="form-input" placeholder="your@email.com" />
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">Phone Number</label>
+                                    <input type="tel" className="form-input" placeholder="+1-234-567-8900" />
+                                </div>
+
+                                <button className="btn-search" style={{ width: '100%' }}>
+                                    <i className="fas fa-lock"></i> Proceed to Payment
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Shopping Cart Sidebar */}
+                    <div className={`cart-sidebar ${cartOpen ? 'open' : ''}`}>
+                        <div className="cart-header">
+                            <h3 className="cart-title">
+                                <i className="fas fa-shopping-cart"></i> Your Cart
+                            </h3>
+                            <button className="btn-close-cart" onClick={() => setCartOpen(false)}>&times;</button>
+                        </div>
+
+                        {cart.length === 0 ? (
+                            <div className="cart-empty">
+                                <i className="fas fa-shopping-bag" style={{ fontSize: '48px', opacity: '0.3', marginBottom: '15px' }}></i>
+                                <p>Your cart is empty</p>
+                                <p style={{ fontSize: '12px' }}>Add items to get started!</p>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="cart-items">
+                                    {cart.map((item) => (
+                                        <div key={item.id} className="cart-item">
+                                            <div className="cart-item-name">
+                                                {item.emoji} {item.name}
+                                            </div>
+                                            <div className="cart-item-details">
+                                                <span>${item.price.toFixed(2)}</span>
+                                                <span className="cart-item-price">${(item.price * item.quantity).toFixed(2)}</span>
+                                            </div>
+                                            <div className="cart-item-controls">
+                                                <button className="qty-btn" onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}>−</button>
+                                                <span className="qty-display">{item.quantity}</span>
+                                                <button className="qty-btn" onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}>+</button>
+                                                <button className="btn-remove" onClick={() => handleRemoveFromCart(item.id)}>Remove</button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="cart-summary">
+                                    <div className="summary-row">
+                                        <span>Subtotal</span>
+                                        <span>${cartTotal.toFixed(2)}</span>
+                                    </div>
+                                    <div className="summary-row">
+                                        <span>Tax (10%)</span>
+                                        <span>${(cartTotal * 0.1).toFixed(2)}</span>
+                                    </div>
+                                    <div className="summary-total">
+                                        <span>Total</span>
+                                        <span>${(cartTotal * 1.1).toFixed(2)}</span>
+                                    </div>
+                                    <button className="btn-checkout">
+                                        <i className="fas fa-credit-card"></i> Checkout
+                                    </button>
+                                    <button className="btn-continue-shopping" onClick={() => setCartOpen(false)}>
+                                        Continue Shopping
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Cinema Detail Modal */}
+                    {selectedCinema && (
+                        <div className="modal-overlay" onClick={() => setSelectedCinema(null)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <div className="modal-header">
+                                    {selectedCinema.name}
+                                    <button className="btn-close" onClick={() => setSelectedCinema(null)}>&times;</button>
+                                </div>
+                                <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '20px' }}>
+                                    <i className="fas fa-map-marker-alt"></i> {selectedCinema.city}, {selectedCinema.country}
+                                </p>
+                                <h4 style={{ color: 'var(--accent-light)', marginTop: '15px', marginBottom: '10px' }}>Details</h4>
+                                <div style={{ background: 'rgba(255, 255, 255, 0.05)', padding: '15px', borderRadius: '6px', fontSize: '13px', marginBottom: '15px' }}>
+                                    <p><strong>Screens:</strong> {selectedCinema.screens}</p>
+                                    <p><strong>Capacity:</strong> {selectedCinema.capacity.toLocaleString()}</p>
+                                    <p><strong>Rating:</strong> {selectedCinema.rating}⭐</p>
+                                </div>
+                                <button className="btn-search" style={{ width: '100%' }} onClick={() => { setSelectedCinema(null); setBookingModal(selectedCinema); }}>
+                                    Book Tickets
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<CinemaWorld />, document.getElementById('root'));
+    </script>
+</body>
+</html>

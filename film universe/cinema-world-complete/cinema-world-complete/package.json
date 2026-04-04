@@ -1,0 +1,96 @@
+{
+  "name": "cinema-world",
+  "version": "1.0.0",
+  "description": "Global Cinema Management Platform with AI-Powered Booking & E-Commerce",
+  "main": "cinema-world-enhanced.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "node server.js",
+    "build": "npm run lint && npm run test",
+    "test": "jest --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write '**/*.{js,html,css,json,md}'",
+    "deploy:netlify": "netlify deploy --prod --dir .",
+    "deploy:vercel": "vercel --prod",
+    "deploy:github": "git push origin main",
+    "deploy:aws": "aws s3 cp cinema-world-enhanced.html s3://cinema-world-app/index.html --acl public-read",
+    "docker:build": "docker build -t cinema-world:latest .",
+    "docker:run": "docker run -p 8000:8000 cinema-world:latest"
+  },
+  "keywords": [
+    "cinema",
+    "movie",
+    "booking",
+    "ticketing",
+    "e-commerce",
+    "shopping",
+    "AI",
+    "agents",
+    "global",
+    "platform"
+  ],
+  "author": "Cinema World Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/cinema-world.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/cinema-world/issues"
+  },
+  "homepage": "https://cinema-world.com",
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@anthropic-ai/sdk": "^0.12.0",
+    "express": "^4.18.2",
+    "pg": "^8.10.0",
+    "redis": "^4.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "jsonwebtoken": "^9.1.0",
+    "stripe": "^13.0.0",
+    "axios": "^1.5.0",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-react": "^7.22.0",
+    "babel-jest": "^29.7.0",
+    "jest": "^29.7.0",
+    "eslint": "^8.50.0",
+    "prettier": "^3.0.0",
+    "nodemon": "^3.0.1",
+    "@testing-library/react": "^14.0.0",
+    "@testing-library/jest-dom": "^6.1.0",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not IE 11"
+  ],
+  "jest": {
+    "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": ["<rootDir>/jest.config.js"],
+    "moduleNameMapper": {
+      "\\.(css|less|scss|sass)$": "identity-obj-proxy"
+    }
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "pre-push": "npm test"
+    }
+  },
+  "lint-staged": {
+    "*.{js,jsx}": "eslint --fix",
+    "*.{js,jsx,css,md}": "prettier --write"
+  }
+}
