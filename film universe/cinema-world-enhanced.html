@@ -1193,6 +1193,8 @@
                 time: null,
                 seats: [],
             });
+            const [paymentModal, setPaymentModal] = useState(null);
+            const [paymentStatus, setPaymentStatus] = useState('idle');
 
             const handleAddToCart = (product) => {
                 const existing = cart.find(item => item.id === product.id);
@@ -1220,6 +1222,53 @@
 
             const handleSearch = () => {
                 setFilteredCinemas(cinemaDatabase);
+            };
+
+            const handleCheckout = () => {
+                if (cart.length === 0) return;
+                setPaymentModal({
+                    amount: cartTotal * 1.1,
+                    type: 'cart',
+                    items: cart
+                });
+                setCartOpen(false);
+            };
+
+            const handleBookingPayment = (e) => {
+                e.preventDefault();
+                if (booking.seats.length === 0) return;
+                const amount = booking.seats.length * 12 + 2;
+                setPaymentModal({
+                    amount: amount,
+                    type: 'booking',
+                    details: booking
+                });
+                setBookingModal(null);
+            };
+
+            const processPayment = (e) => {
+                e.preventDefault();
+                setPaymentStatus('processing');
+                
+                // Simulate AI/API payment processing
+                setTimeout(() => {
+                    setPaymentStatus('success');
+                    if (paymentModal.type === 'cart') {
+                        setCart([]);
+                    } else {
+                        setBooking({
+                            movie: null,
+                            date: null,
+                            time: null,
+                            seats: [],
+                        });
+                    }
+                }, 2000);
+            };
+
+            const closePaymentModal = () => {
+                setPaymentModal(null);
+                setPaymentStatus('idle');
             };
 
             const handleSeatSelection = (seatId) => {
@@ -1576,7 +1625,7 @@
                                     <input type="tel" className="form-input" placeholder="+1-234-567-8900" />
                                 </div>
 
-                                <button className="btn-search" style={{ width: '100%' }}>
+                                <button className="btn-search" style={{ width: '100%' }} onClick={handleBookingPayment} disabled={booking.seats.length === 0}>
                                     <i className="fas fa-lock"></i> Proceed to Payment
                                 </button>
                             </div>
@@ -1633,7 +1682,7 @@
                                         <span>Total</span>
                                         <span>${(cartTotal * 1.1).toFixed(2)}</span>
                                     </div>
-                                    <button className="btn-checkout">
+                                    <button className="btn-checkout" onClick={handleCheckout}>
                                         <i className="fas fa-credit-card"></i> Checkout
                                     </button>
                                     <button className="btn-continue-shopping" onClick={() => setCartOpen(false)}>
@@ -1664,6 +1713,75 @@
                                 <button className="btn-search" style={{ width: '100%' }} onClick={() => { setSelectedCinema(null); setBookingModal(selectedCinema); }}>
                                     Book Tickets
                                 </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Payment Modal */}
+                    {paymentModal && (
+                        <div className="modal-overlay" onClick={paymentStatus === 'processing' ? null : closePaymentModal}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px', textAlign: 'center' }}>
+                                <div className="modal-header">
+                                    Payment Facility
+                                    {paymentStatus !== 'processing' && (
+                                        <button className="btn-close" onClick={closePaymentModal}>&times;</button>
+                                    )}
+                                </div>
+                                
+                                {paymentStatus === 'idle' && (
+                                    <form onSubmit={processPayment}>
+                                        <div style={{ marginBottom: '20px', fontSize: '18px' }}>
+                                            Total Amount: <strong style={{ color: 'var(--accent)', fontSize: '24px' }}>${paymentModal.amount.toFixed(2)}</strong>
+                                        </div>
+                                        
+                                        <div className="form-group" style={{ textAlign: 'left' }}>
+                                            <label className="form-label">Cardholder Name</label>
+                                            <input type="text" className="form-input" required placeholder="John Doe" />
+                                        </div>
+                                        
+                                        <div className="form-group" style={{ textAlign: 'left' }}>
+                                            <label className="form-label">Card Number</label>
+                                            <input type="text" className="form-input" required placeholder="**** **** **** ****" maxLength="19" />
+                                        </div>
+                                        
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', textAlign: 'left' }}>
+                                            <div className="form-group">
+                                                <label className="form-label">Expiry (MM/YY)</label>
+                                                <input type="text" className="form-input" required placeholder="12/25" maxLength="5" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label className="form-label">CVV</label>
+                                                <input type="password" className="form-input" required placeholder="***" maxLength="4" />
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="submit" className="btn-checkout" style={{ marginTop: '10px' }}>
+                                            <i className="fas fa-lock"></i> Pay Now
+                                        </button>
+                                    </form>
+                                )}
+
+                                {paymentStatus === 'processing' && (
+                                    <div style={{ padding: '40px 20px' }}>
+                                        <i className="fas fa-circle-notch fa-spin" style={{ fontSize: '48px', color: 'var(--accent)', marginBottom: '20px' }}></i>
+                                        <h3 style={{ color: 'var(--text)' }}>Processing Payment...</h3>
+                                        <p style={{ color: 'var(--text-dim)', marginTop: '10px' }}>Please do not close this window.</p>
+                                    </div>
+                                )}
+
+                                {paymentStatus === 'success' && (
+                                    <div style={{ padding: '30px 20px' }}>
+                                        <i className="fas fa-check-circle" style={{ fontSize: '64px', color: 'var(--success)', marginBottom: '20px' }}></i>
+                                        <h2 style={{ color: 'var(--success)', marginBottom: '10px' }}>Payment Successful!</h2>
+                                        <p style={{ color: 'var(--text-dim)', marginBottom: '20px' }}>
+                                            Your {paymentModal.type === 'cart' ? 'order has been placed' : 'tickets have been booked'}. 
+                                            A confirmation email has been sent.
+                                        </p>
+                                        <button className="btn-search" onClick={closePaymentModal}>
+                                            Continue
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
