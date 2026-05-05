@@ -121,6 +121,14 @@ Comprehensive facility management:
 - Booking modifications
 - Complaints resolution
 
+### 6. **🔐 Face Recognition Agent** (NEW)
+Secure login assistance with:
+- Netlify Identity email/password authentication
+- Camera-based face enrollment for signed-in accounts
+- Face lookup to recognize enrolled users before password entry
+- Netlify Database storage for enrolled face descriptors
+- Server-side matching through Netlify Functions
+
 ---
 
 ## 🛍️ Shopping Features
