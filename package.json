@@ -1,0 +1,12 @@
+{
+  "name": "aifilmcity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cinema World Netlify app with Identity and face recognition login support.",
+  "dependencies": {
+    "@netlify/database": "^1.0.0",
+    "@netlify/functions": "^4.0.0",
+    "@netlify/identity": "^1.0.0"
+  },
+  "devDependencies": {}
+}

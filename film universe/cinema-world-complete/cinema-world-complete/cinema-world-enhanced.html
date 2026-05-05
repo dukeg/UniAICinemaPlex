@@ -7,6 +7,21 @@
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script type="module">
+        import { login, signup, logout, getUser, handleAuthCallback, AuthError, MissingIdentityError } from 'https://esm.sh/@netlify/identity';
+
+        window.CinemaIdentity = {
+            login,
+            signup,
+            logout,
+            getUser,
+            handleAuthCallback,
+            AuthError,
+            MissingIdentityError,
+        };
+        window.dispatchEvent(new Event('cinema-identity-ready'));
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -123,6 +138,33 @@
         .cart-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .account-button {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 260px;
+        }
+
+        .account-button:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .account-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .cart-count {
@@ -966,6 +1008,108 @@
             box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
         }
 
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .auth-tab {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .auth-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .face-agent-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .face-agent-title {
+            color: var(--accent-light);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .face-video {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #060611;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            object-fit: cover;
+            margin-bottom: 12px;
+        }
+
+        .face-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .face-secondary-button {
+            padding: 11px;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .face-status {
+            min-height: 38px;
+            margin-top: 12px;
+            color: var(--text-dim);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .face-status.success {
+            color: var(--success);
+        }
+
+        .face-status.error {
+            color: var(--danger);
+        }
+
+        .auth-session {
+            background: rgba(81, 207, 102, 0.08);
+            border: 1px solid rgba(81, 207, 102, 0.35);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+            color: var(--text);
+            font-size: 13px;
+        }
+
         /* Dashboard */
         .dashboard-grid {
             display: grid;
@@ -1047,6 +1191,14 @@
                 width: 100%;
                 justify-content: center;
             }
+
+            .auth-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .account-button {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
@@ -1054,7 +1206,68 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect } = React;
+        const { useState, useEffect, useRef } = React;
+        const FACE_MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
+        let faceModelsPromise = null;
+
+        const getIdentityClient = () => window.CinemaIdentity || null;
+
+        const getIdentityToken = (user) => (
+            user?.token?.access_token ||
+            user?.token?.accessToken ||
+            user?.access_token ||
+            user?.jwt ||
+            ''
+        );
+
+        const loadFaceAgentModels = async () => {
+            if (!window.faceapi) {
+                throw new Error('Face recognition is still loading. Try again in a moment.');
+            }
+
+            if (!faceModelsPromise) {
+                faceModelsPromise = Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL),
+                ]);
+            }
+
+            await faceModelsPromise;
+        };
+
+        const captureFaceDescriptor = async (videoElement) => {
+            await loadFaceAgentModels();
+
+            if (!navigator.mediaDevices?.getUserMedia) {
+                throw new Error('Camera access is not available in this browser.');
+            }
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: false,
+            });
+
+            try {
+                videoElement.srcObject = stream;
+                await videoElement.play();
+                await new Promise((resolve) => setTimeout(resolve, 450));
+
+                const detection = await faceapi
+                    .detectSingleFace(videoElement, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+                    .withFaceLandmarks()
+                    .withFaceDescriptor();
+
+                if (!detection) {
+                    throw new Error('No face was detected. Center one face in the camera and try again.');
+                }
+
+                return Array.from(detection.descriptor);
+            } finally {
+                stream.getTracks().forEach((track) => track.stop());
+                videoElement.srcObject = null;
+            }
+        };
 
         // Mock Cinema Data
         const cinemaDatabase = [
@@ -1193,6 +1406,43 @@
                 time: null,
                 seats: [],
             });
+            const [authOpen, setAuthOpen] = useState(false);
+            const [authMode, setAuthMode] = useState('login');
+            const [authUser, setAuthUser] = useState(null);
+            const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
+            const [authStatus, setAuthStatus] = useState({ type: '', message: '' });
+            const [faceStatus, setFaceStatus] = useState({ type: '', message: 'Enter an email address, then verify or enroll a face for that account.' });
+            const [authBusy, setAuthBusy] = useState(false);
+            const [faceBusy, setFaceBusy] = useState(false);
+            const faceVideoRef = useRef(null);
+
+            useEffect(() => {
+                let mounted = true;
+
+                const refreshUser = async () => {
+                    const identity = getIdentityClient();
+                    if (!identity) return;
+
+                    try {
+                        await identity.handleAuthCallback();
+                    } catch (error) {
+                        console.warn('Identity callback could not be processed.', error);
+                    }
+
+                    const user = await identity.getUser();
+                    if (mounted) {
+                        setAuthUser(user);
+                    }
+                };
+
+                window.addEventListener('cinema-identity-ready', refreshUser);
+                refreshUser();
+
+                return () => {
+                    mounted = false;
+                    window.removeEventListener('cinema-identity-ready', refreshUser);
+                };
+            }, []);
 
             const handleAddToCart = (product) => {
                 const existing = cart.find(item => item.id === product.id);
@@ -1230,6 +1480,124 @@
                 }
             };
 
+            const handleAuthSubmit = async (event) => {
+                event.preventDefault();
+                const identity = getIdentityClient();
+
+                if (!identity) {
+                    setAuthStatus({ type: 'error', message: 'Netlify Identity is not ready yet.' });
+                    return;
+                }
+
+                setAuthBusy(true);
+                setAuthStatus({ type: '', message: '' });
+
+                try {
+                    const email = authForm.email.trim();
+                    const password = authForm.password;
+                    const user = authMode === 'signup'
+                        ? await identity.signup(email, password, { full_name: authForm.name.trim() })
+                        : await identity.login(email, password);
+
+                    setAuthUser(user);
+                    setAuthStatus({
+                        type: 'success',
+                        message: authMode === 'signup' && !user?.emailVerified
+                            ? 'Account created. Confirm the email address before signing in.'
+                            : 'Signed in successfully.',
+                    });
+                } catch (error) {
+                    setAuthStatus({
+                        type: 'error',
+                        message: error?.status === 401 ? 'Invalid email or password.' : (error?.message || 'Authentication failed.'),
+                    });
+                } finally {
+                    setAuthBusy(false);
+                }
+            };
+
+            const handleLogout = async () => {
+                const identity = getIdentityClient();
+                if (!identity) return;
+
+                await identity.logout();
+                setAuthUser(null);
+                setAuthStatus({ type: 'success', message: 'Signed out successfully.' });
+                setFaceStatus({ type: '', message: 'Enter an email address, then verify or enroll a face for that account.' });
+            };
+
+            const postFaceAgent = async (action, descriptor, includeAuth = false) => {
+                const headers = { 'Content-Type': 'application/json' };
+                const token = includeAuth ? getIdentityToken(authUser) : '';
+
+                if (token) {
+                    headers.Authorization = `Bearer ${token}`;
+                }
+
+                const response = await fetch(`/api/face-recognition/${action}`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        descriptor,
+                        email: authForm.email.trim() || undefined,
+                    }),
+                });
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(payload?.error || payload?.message || 'Face Recognition Agent request failed.');
+                }
+
+                return payload;
+            };
+
+            const handleFaceLookup = async () => {
+                if (!faceVideoRef.current) return;
+
+                setFaceBusy(true);
+                    setFaceStatus({ type: '', message: 'Scanning face for the entered account...' });
+
+                try {
+                    const descriptor = await captureFaceDescriptor(faceVideoRef.current);
+                    const result = await postFaceAgent('verify', descriptor);
+
+                    setAuthForm((current) => ({ ...current, email: result.email || current.email }));
+                    setFaceStatus({
+                        type: 'success',
+                        message: result.displayName
+                            ? `Verified ${result.displayName}. Enter the account password to finish login.`
+                            : 'Face verified. Enter the account password to finish login.',
+                    });
+                    setAuthMode('login');
+                } catch (error) {
+                    setFaceStatus({ type: 'error', message: error?.message || 'Face lookup failed.' });
+                } finally {
+                    setFaceBusy(false);
+                }
+            };
+
+            const handleFaceEnroll = async () => {
+                if (!authUser) {
+                    setFaceStatus({ type: 'error', message: 'Sign in before enrolling face recognition.' });
+                    return;
+                }
+
+                if (!faceVideoRef.current) return;
+
+                setFaceBusy(true);
+                setFaceStatus({ type: '', message: 'Capturing an enrollment scan for the signed-in account...' });
+
+                try {
+                    const descriptor = await captureFaceDescriptor(faceVideoRef.current);
+                    await postFaceAgent('enroll', descriptor, true);
+                    setFaceStatus({ type: 'success', message: 'Face Recognition Agent enrollment was saved for this account.' });
+                } catch (error) {
+                    setFaceStatus({ type: 'error', message: error?.message || 'Face enrollment failed.' });
+                } finally {
+                    setFaceBusy(false);
+                }
+            };
+
             return (
                 <div className="cinema-world-container">
                     {/* Header */}
@@ -1239,6 +1607,10 @@
                             <p className="cinema-subtitle">CINEMAS + BOOKING + SHOPPING</p>
                         </div>
                         <div className="header-actions">
+                            <button className="account-button" onClick={() => setAuthOpen(true)}>
+                                <i className="fas fa-user-shield"></i>
+                                <span className="account-label">{authUser?.email || 'Login'}</span>
+                            </button>
                             <button className="cart-button" onClick={() => setCartOpen(!cartOpen)}>
                                 <i className="fas fa-shopping-cart"></i>
                                 Shop
@@ -1460,6 +1832,108 @@
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Login Modal */}
+                    {authOpen && (
+                        <div className="modal-overlay" onClick={() => setAuthOpen(false)}>
+                            <div className="modal" onClick={(e) => e.stopPropagation()}>
+                                <div className="modal-header">
+                                    Login Module
+                                    <button className="btn-close" onClick={() => setAuthOpen(false)}>&times;</button>
+                                </div>
+
+                                {authUser && (
+                                    <div className="auth-session">
+                                        <strong>Signed in:</strong> {authUser.email || authUser.name}
+                                    </div>
+                                )}
+
+                                <div className="auth-tabs">
+                                    <button className={`auth-tab ${authMode === 'login' ? 'active' : ''}`} onClick={() => setAuthMode('login')}>
+                                        Login
+                                    </button>
+                                    <button className={`auth-tab ${authMode === 'signup' ? 'active' : ''}`} onClick={() => setAuthMode('signup')}>
+                                        Sign Up
+                                    </button>
+                                </div>
+
+                                <div className="auth-panel">
+                                    <form onSubmit={handleAuthSubmit}>
+                                        {authMode === 'signup' && (
+                                            <div className="form-group">
+                                                <label className="form-label">Full Name</label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    value={authForm.name}
+                                                    onChange={(event) => setAuthForm({ ...authForm, name: event.target.value })}
+                                                    placeholder="Your full name"
+                                                />
+                                            </div>
+                                        )}
+
+                                        <div className="form-group">
+                                            <label className="form-label">Email Address</label>
+                                            <input
+                                                type="email"
+                                                className="form-input"
+                                                value={authForm.email}
+                                                onChange={(event) => setAuthForm({ ...authForm, email: event.target.value })}
+                                                placeholder="your@email.com"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label className="form-label">Password</label>
+                                            <input
+                                                type="password"
+                                                className="form-input"
+                                                value={authForm.password}
+                                                onChange={(event) => setAuthForm({ ...authForm, password: event.target.value })}
+                                                placeholder="Password"
+                                                required
+                                            />
+                                        </div>
+
+                                        <button className="btn-search" style={{ width: '100%' }} disabled={authBusy}>
+                                            <i className="fas fa-lock"></i> {authBusy ? 'Working...' : authMode === 'signup' ? 'Create Account' : 'Login'}
+                                        </button>
+
+                                        {authUser && (
+                                            <button type="button" className="btn-continue-shopping" onClick={handleLogout}>
+                                                Sign Out
+                                            </button>
+                                        )}
+
+                                        {authStatus.message && (
+                                            <div className={`face-status ${authStatus.type}`}>
+                                                {authStatus.message}
+                                            </div>
+                                        )}
+                                    </form>
+
+                                    <div className="face-agent-panel">
+                                        <div className="face-agent-title">
+                                            <i className="fas fa-camera"></i> Face Recognition Agent
+                                        </div>
+                                        <video ref={faceVideoRef} className="face-video" muted playsInline></video>
+                                        <div className="face-actions">
+                                            <button type="button" className="face-secondary-button" onClick={handleFaceLookup} disabled={faceBusy}>
+                                                {faceBusy ? 'Scanning...' : 'Verify Face'}
+                                            </button>
+                                            <button type="button" className="face-secondary-button" onClick={handleFaceEnroll} disabled={faceBusy || !authUser}>
+                                                Enroll Signed-In Face
+                                            </button>
+                                        </div>
+                                        <div className={`face-status ${faceStatus.type}`}>
+                                            {faceStatus.message}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     )}
